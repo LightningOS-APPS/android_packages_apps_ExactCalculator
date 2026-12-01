@@ -375,6 +375,12 @@ public class Calculator extends AppCompatActivity
             }
         });
 
+        // LightningOS: expressive key shapes, RAD/DEG pill, collapsible functions
+        LightningUi.styleKeypad(this);
+        mModeView.setOnClickListener(v -> onButtonClick(mModeToggle));
+        mMainCalculator.post(() -> LightningUi.setFunctionsExpanded(
+                this, mMainCalculator, LightningUi.functionsExpanded(this)));
+
         mFormulaText.setOnContextMenuClickListener(mOnFormulaContextMenuClickListener);
         mFormulaText.setOnDisplayMemoryOperationsListener(mOnDisplayMemoryOperationsListener);
 
@@ -1061,13 +1067,20 @@ public class Calculator extends AppCompatActivity
         visible &= mainResult != null && mainResult.exactlyDisplayable();
         menu.findItem(R.id.menu_fraction).setVisible(visible);
 
+        // LightningOS: the functions toggle is for portrait; landscape shows them all
+        menu.findItem(R.id.menu_functions).setVisible(LightningUi.isPortrait(this));
+
         return true;
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int itemId = item.getItemId();
-        if (itemId == R.id.menu_history) {
+        if (itemId == R.id.menu_functions) {
+            LightningUi.setFunctionsExpanded(this, mMainCalculator,
+                    !LightningUi.functionsExpanded(this));
+            return true;
+        } else if (itemId == R.id.menu_history) {
             mMainCalculator.transitionToEnd();
             return true;
         } else if (itemId == R.id.menu_leading) {

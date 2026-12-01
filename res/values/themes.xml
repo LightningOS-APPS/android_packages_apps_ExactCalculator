@@ -30,12 +30,14 @@
     </style>
 
     <style name="Theme.Button.Advanced">
-        <item name="colorContainer">?colorSurface</item>
+        <!-- LightningOS: soft pills -->
+        <item name="colorContainer">?colorSurfaceContainer</item>
         <item name="colorOnContainer">?colorOnSurface</item>
     </style>
 
     <style name="Theme.Button.Numeric">
-        <item name="colorContainer">?colorSurfaceVariant</item>
+        <!-- LightningOS: quieter number keys -->
+        <item name="colorContainer">?colorSurfaceContainerHighest</item>
         <item name="colorOnContainer">?colorOnSurface</item>
     </style>
 
@@ -50,13 +52,15 @@
     </style>
 
     <style name="Theme.Button.Action">
-        <item name="colorContainer">?colorPrimaryContainer</item>
-        <item name="colorOnContainer">?colorOnPrimaryContainer</item>
+        <!-- LightningOS: AC in a soft red -->
+        <item name="colorContainer">?colorErrorContainer</item>
+        <item name="colorOnContainer">?colorOnErrorContainer</item>
     </style>
 
     <style name="Theme.Button.Equals">
-        <item name="colorContainer">?colorTertiary</item>
-        <item name="colorOnContainer">?colorOnTertiary</item>
+        <!-- LightningOS: = in the accent colour -->
+        <item name="colorContainer">?colorPrimary</item>
+        <item name="colorOnContainer">?colorOnPrimary</item>
     </style>
 
 </resources>

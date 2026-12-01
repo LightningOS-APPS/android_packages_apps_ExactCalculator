@@ -3,11 +3,21 @@
      SPDX-FileCopyrightText: 2015 The Android Open Source Project
      SPDX-License-Identifier: Apache-2.0
 -->
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- LightningOS: show or hide the scientific functions (portrait) -->
+    <item
+        android:id="@+id/menu_functions"
+        android:icon="@drawable/ic_functions"
+        android:title="@string/menu_functions"
+        app:showAsAction="always" />
 
     <item
         android:id="@+id/menu_history"
-        android:title="@string/menu_history" />
+        android:icon="@drawable/ic_history"
+        android:title="@string/menu_history"
+        app:showAsAction="always" />
 
     <item android:id="@+id/menu_leading"
         android:title="@string/menu_leading" />
