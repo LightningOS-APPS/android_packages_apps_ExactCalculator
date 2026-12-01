@@ -6,19 +6,17 @@
 package com.android.calculator2;
 
 import android.app.Activity;
-import android.graphics.Color;
 import android.graphics.Rect;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
-import android.view.ViewGroup;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * LightningOS easter egg: draw a lightning bolt (a zig-zag going down, like ⚡) across the
- * keypad. The screen flashes and RGB mode toggles. Only watches touches; never consumes them.
+ * keypad for a lightning strike. Only watches touches; never consumes them.
  */
 final class LightningGesture {
     private final Activity mActivity;
@@ -110,17 +108,7 @@ final class LightningGesture {
 
     private void strike(View pad) {
         pad.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-
-        // a quick white flash over the whole screen
-        final ViewGroup decor = (ViewGroup) mActivity.getWindow().getDecorView();
-        final View flash = new View(mActivity);
-        flash.setBackgroundColor(Color.WHITE);
-        flash.setAlpha(0.85f);
-        decor.addView(flash, new ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        flash.animate().alpha(0f).setDuration(450)
-                .withEndAction(() -> decor.removeView(flash)).start();
-
-        EasterEgg.toggle(mActivity);
+        final float[] end = mPoints.get(mPoints.size() - 1);
+        EasterEgg.strike(mActivity, end[0], end[1]);
     }
 }
