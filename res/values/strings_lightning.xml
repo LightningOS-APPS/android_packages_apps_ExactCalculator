@@ -14,8 +14,6 @@
     <string name="history_delete_note">Delete</string>
     <string name="history_note_hint">What was this for?</string>
 
-    <!-- Easter egg -->
-    <string name="easter_egg_credit">⚡ MODEDGES</string>
 
     <!-- Converter -->
     <string name="converter">Converter</string>

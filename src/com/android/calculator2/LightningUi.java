@@ -64,7 +64,16 @@ final class LightningUi {
         for (int id : new int[] {R.id.clr, R.id.paren, R.id.toggle_mode, R.id.toggle_inv}) {
             final View view = activity.findViewById(id);
             if (view instanceof MaterialButton) {
-                ((MaterialButton) view).setMaxLines(1);
+                final MaterialButton button = (MaterialButton) view;
+                button.setMaxLines(1);
+                button.setPaddingRelative(0, button.getPaddingTop(), 0,
+                        button.getPaddingBottom());
+                // shrink the label rather than cutting it off
+                final float sp = button.getTextSize()
+                        / button.getResources().getDisplayMetrics().scaledDensity;
+                androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                        button, 12, Math.max(13, (int) sp), 1,
+                        android.util.TypedValue.COMPLEX_UNIT_SP);
             }
         }
         shape(activity, R.id.eq, ShapeAppearanceModel.builder()

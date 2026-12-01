@@ -18,7 +18,10 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffXfermode;
+import android.graphics.LinearGradient;
 import android.graphics.RectF;
+import android.graphics.Shader;
+import android.media.MediaPlayer;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
@@ -37,7 +40,7 @@ import java.util.Random;
  * LightningOS easter egg: a storm. The screen darkens, clouds roll in and it rains. A branching
  * bolt steps down from the clouds and strikes the key nearest the finger; the sky flashes twice,
  * the keys jolt out in a shockwave and the struck key is scorched and catches fire. The rain puts
- * the fire out, it smokes, and the author's name fades in as the storm clears.
+ * the fire out, it smokes, and the storm clears.
  */
 final class EasterEgg {
     private static boolean sPlaying;
@@ -76,12 +79,26 @@ final class EasterEgg {
             }
         });
         anim.start();
+        playSound(activity);
 
         // when the bolt lands: shockwave through the keys and a thunder buzz
         storm.postDelayed(() -> {
             shockwave(activity, target.centerX(), target.centerY(), key);
             storm.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
         }, (long) (StormView.DURATION * StormView.STRIKE));
+    }
+
+    /** Rain, the thunder crack and rumble, fire crackle and the hiss as it goes out. */
+    private static void playSound(Activity activity) {
+        try {
+            final MediaPlayer player = MediaPlayer.create(activity, R.raw.storm);
+            if (player != null) {
+                player.setOnCompletionListener(MediaPlayer::release);
+                player.start();
+            }
+        } catch (Exception ignored) {
+            // no sound is fine
+        }
     }
 
     /** Strikes the middle of the keypad. */
@@ -178,7 +195,6 @@ final class EasterEgg {
         private final Random mRandom = new Random();
         private final RectF mTarget;
         private final int mAccent;
-        private final String mCredit;
         private float mProgress;
         private float mLastProgress;
 
@@ -196,9 +212,11 @@ final class EasterEgg {
         private final float[] mCloudY;
         private final int[] mCloudSide;
         private final Paint mCloud = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint mOvercast = new Paint();
+        private float mOvercastHeight;
 
-        // rain: {x, y, length, speed}
-        private final float[][] mDrops = new float[200][4];
+        // rain: {x, y, length, speed, floor, depth}
+        private final float[][] mDrops = new float[200][6];
         private final Paint mRain = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         // fire, embers and smoke particles: {x, y, vx, vy, age, life, size, kind}
@@ -206,10 +224,12 @@ final class EasterEgg {
         private static final int EMBER = 1;
         private static final int SMOKE = 2;
         private final List<float[]> mParticles = new ArrayList<>();
+        private float mFlameDebt;
+        private final RectF mOval = new RectF();
         private final Paint mFire = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint mFlame = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint mSmoke = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint mScorch = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint mText = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         StormView(Context context, RectF target) {
             super(context);
@@ -219,12 +239,11 @@ final class EasterEgg {
             mTarget = target;
             mAccent = MaterialColors.getColor(context,
                     androidx.appcompat.R.attr.colorPrimary, Color.rgb(182, 196, 255));
-            mCredit = context.getString(R.string.easter_egg_credit);
             final int width = context.getResources().getDisplayMetrics().widthPixels;
             final int height = context.getResources().getDisplayMetrics().heightPixels;
 
-            // clouds across the top, sliding in from both sides
-            final int count = 6;
+            // storm clouds in two rows across the top, sliding in from both sides
+            final int count = 10;
             mClouds = new float[count][][];
             mCloudX = new float[count];
             mCloudY = new float[count];
@@ -238,17 +257,23 @@ final class EasterEgg {
                             - (i > 0 && i < puffs - 1 ? 16 * d : 0);
                     mClouds[c][i][2] = (28 + mRandom.nextFloat() * 24) * d;
                 }
-                mCloudX[c] = width * (c + 0.5f) / count + (mRandom.nextFloat() - 0.5f) * 30 * d;
-                mCloudY[c] = (36 + mRandom.nextFloat() * 56) * d;
-                mCloudSide[c] = c < count / 2 ? -1 : 1;
+                final int row = c % 2;
+                final int col = c / 2;
+                mCloudX[c] = width * (col + 0.5f + row * 0.5f) / (count / 2f)
+                        + (mRandom.nextFloat() - 0.5f) * 30 * d;
+                mCloudY[c] = (row == 0 ? 30 : 85) * d + (mRandom.nextFloat() - 0.5f) * 20 * d;
+                mCloudSide[c] = mCloudX[c] < width / 2f ? -1 : 1;
             }
-            mCloud.setMaskFilter(new BlurMaskFilter(12 * d, BlurMaskFilter.Blur.NORMAL));
+            mCloud.setMaskFilter(new BlurMaskFilter(14 * d, BlurMaskFilter.Blur.NORMAL));
+            mOvercastHeight = 150 * d;
 
             for (float[] drop : mDrops) {
                 drop[0] = mRandom.nextFloat() * (width + 240 * d) - 120 * d;
                 drop[1] = mRandom.nextFloat() * height;
                 drop[2] = (12 + mRandom.nextFloat() * 20) * d;
                 drop[3] = (1000 + mRandom.nextFloat() * 800) * d;
+                drop[4] = height * (0.45f + mRandom.nextFloat() * 0.55f); // where it lands
+                drop[5] = 0.35f + mRandom.nextFloat() * 0.65f;            // near or far
             }
             mRain.setStyle(Paint.Style.STROKE);
             mRain.setStrokeCap(Paint.Cap.ROUND);
@@ -283,11 +308,6 @@ final class EasterEgg {
             mFire.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.ADD));
             mSmoke.setMaskFilter(new BlurMaskFilter(8 * d, BlurMaskFilter.Blur.NORMAL));
             mScorch.setMaskFilter(new BlurMaskFilter(10 * d, BlurMaskFilter.Blur.NORMAL));
-
-            mText.setTextAlign(Paint.Align.CENTER);
-            mText.setTextSize(32 * d);
-            mText.setFakeBoldText(true);
-            mText.setShadowLayer(14 * d, 0, 0, Color.rgb(255, 140, 40));
         }
 
         /** Midpoint displacement: makes a straight line jagged like real lightning. */
@@ -370,13 +390,25 @@ final class EasterEgg {
             final float seconds = p * DURATION / 1000f;
             final int h = getHeight();
             mRain.setStrokeWidth(1.4f * d * heavy);
-            mRain.setColor(Color.argb((int) (120 * storm * Math.min(heavy, 1.6f)), 200, 215, 255));
+            mRain.setColor(Color.rgb(200, 215, 255));
             final int drops = (int) (mDrops.length * Math.min(1f, 0.55f * heavy));
+            final int rainAlpha = (int) (120 * storm * Math.min(heavy, 1.6f));
             for (int i = 0; i < drops; i++) {
                 final float[] drop = mDrops[i];
-                final float y = (drop[1] + drop[3] * seconds) % (h + drop[2]) - drop[2];
-                final float x = drop[0] - (y - drop[1]) * 0.18f;
-                canvas.drawLine(x, y, x - drop[2] * 0.18f, y + drop[2], mRain);
+                final float cycle = drop[4] + drop[2];
+                final float pos = (drop[1] + drop[3] * seconds) % cycle - drop[2];
+                final float x = drop[0] - pos * 0.18f;
+                mRain.setAlpha((int) (rainAlpha * drop[5]));
+                if (pos > drop[4] - drop[3] * 0.05f) {
+                    // the last 50 ms: a small splash where it hit
+                    final float s = 3 * d * drop[5];
+                    final float fx = drop[0] - drop[4] * 0.18f;
+                    canvas.drawLine(fx, drop[4], fx - s, drop[4] - s, mRain);
+                    canvas.drawLine(fx, drop[4], fx + s, drop[4] - s, mRain);
+                } else {
+                    canvas.drawLine(x, pos, x - drop[2] * 0.18f * drop[5],
+                            pos + drop[2] * drop[5], mRain);
+                }
             }
 
             drawParticles(canvas, FLAME);
@@ -385,13 +417,27 @@ final class EasterEgg {
             // clouds, lit from inside by the lightning
             final float slide = 1f - (float) Math.pow(1f - clamp(p / 0.14f), 3);
             final float leave = clamp((p - 0.86f) / 0.14f);
-            mCloud.setColor(blend(Color.rgb(34, 38, 52), Color.rgb(190, 198, 230), lit));
-            mCloud.setAlpha((int) (240 * storm));
+            final float sky = storm * Math.min(slide, 1f - leave);
+            // a dark overcast band behind them
+            mOvercast.setShader(new LinearGradient(0, 0, 0, mOvercastHeight,
+                    blend(Color.rgb(16, 18, 26), Color.rgb(120, 128, 160), lit * 0.6f),
+                    Color.TRANSPARENT, Shader.TileMode.CLAMP));
+            mOvercast.setAlpha((int) (255 * sky));
+            canvas.drawRect(0, 0, getWidth(), mOvercastHeight, mOvercast);
             for (int c = 0; c < mClouds.length; c++) {
-                final float off = getWidth() * 0.75f * mCloudSide[c];
+                final float off = getWidth() * 0.8f * mCloudSide[c];
                 final float cx = mCloudX[c] + off * (1f - slide) + off * leave;
+                // darker underside first, then the lighter body slightly above it
+                mCloud.setColor(blend(Color.rgb(22, 24, 34), Color.rgb(150, 158, 190), lit));
+                mCloud.setAlpha((int) (235 * storm));
                 for (float[] puff : mClouds[c]) {
-                    canvas.drawCircle(cx + puff[0], mCloudY[c] + puff[1], puff[2], mCloud);
+                    canvas.drawCircle(cx + puff[0], mCloudY[c] + puff[1] + 8 * d, puff[2], mCloud);
+                }
+                mCloud.setColor(blend(Color.rgb(52, 56, 72), Color.rgb(210, 216, 240), lit));
+                mCloud.setAlpha((int) (215 * storm));
+                for (float[] puff : mClouds[c]) {
+                    canvas.drawCircle(cx + puff[0], mCloudY[c] + puff[1] - 4 * d, puff[2] * 0.85f,
+                            mCloud);
                 }
             }
 
@@ -402,14 +448,6 @@ final class EasterEgg {
 
             drawBolt(canvas, p);
 
-            // the credit
-            if (p > 0.32f) {
-                final float in = clamp((p - 0.32f) / 0.12f);
-                final float out = clamp((1f - p) / 0.12f);
-                mText.setColor(Color.WHITE);
-                mText.setAlpha((int) (255 * in * out));
-                canvas.drawText(mCredit, getWidth() / 2f, 200 * d, mText);
-            }
         }
 
         private void drawBolt(Canvas canvas, float p) {
@@ -473,10 +511,10 @@ final class EasterEgg {
             q[7] = kind;
             switch (kind) {
                 case FLAME:
-                    q[2] = (mRandom.nextFloat() - 0.5f) * 40 * d;
-                    q[3] = -(60 + mRandom.nextFloat() * 90) * d;
-                    q[5] = 0.45f + mRandom.nextFloat() * 0.35f;
-                    q[6] = (10 + mRandom.nextFloat() * 12) * d;
+                    q[2] = (mRandom.nextFloat() - 0.5f) * 30 * d;
+                    q[3] = -(45 + mRandom.nextFloat() * 70) * d;
+                    q[5] = 0.35f + mRandom.nextFloat() * 0.35f;
+                    q[6] = (7 + mRandom.nextFloat() * 8) * d;
                     break;
                 case EMBER:
                     q[2] = (mRandom.nextFloat() - 0.5f) * 160 * d;
@@ -497,7 +535,9 @@ final class EasterEgg {
             final float d = mDensity;
             final float baseY = mTarget.top + mTarget.height() * 0.45f;
             // flames and sparks while burning; more smoke as the rain wins
-            final int flames = (int) (burn * 90 * dt * 10);
+            mFlameDebt += burn * 140 * dt; // about 140 flames a second at full burn
+            final int flames = (int) mFlameDebt;
+            mFlameDebt -= flames;
             for (int i = 0; i < flames; i++) {
                 spawn(FLAME, mTarget.centerX() + (mRandom.nextFloat() - 0.5f) * mTarget.width() * 0.7f,
                         baseY + (mRandom.nextFloat() - 0.5f) * 10 * d);
@@ -547,13 +587,22 @@ final class EasterEgg {
                     mFire.setColor(Color.argb((int) (255 * (1f - t)), 255, 200, 90));
                     canvas.drawCircle(q[0], q[1], q[6], mFire);
                 } else {
-                    // flame colour: white-yellow core, orange, then deep red as it rises and dies
-                    final int color = t < 0.25f ? blend(Color.rgb(255, 250, 200), Color.rgb(255, 190, 60), t / 0.25f)
-                            : t < 0.6f ? blend(Color.rgb(255, 190, 60), Color.rgb(255, 90, 20), (t - 0.25f) / 0.35f)
-                            : blend(Color.rgb(255, 90, 20), Color.rgb(120, 20, 10), (t - 0.6f) / 0.4f);
-                    mFire.setColor(color);
-                    mFire.setAlpha((int) (170 * (1f - t)));
-                    canvas.drawCircle(q[0], q[1], q[6] * (1f - t * 0.6f), mFire);
+                    // teardrop flame: orange-yellow at the base, then orange, then dark red smoke
+                    final int color = t < 0.3f
+                            ? blend(Color.rgb(255, 205, 90), Color.rgb(255, 130, 30), t / 0.3f)
+                            : blend(Color.rgb(255, 130, 30), Color.rgb(150, 35, 12), (t - 0.3f) / 0.7f);
+                    final float size = q[6] * (1f - t * 0.55f);
+                    mOval.set(q[0] - size * 0.42f, q[1] - size * 1.1f,
+                            q[0] + size * 0.42f, q[1] + size * 0.45f);
+                    mFlame.setColor(color);
+                    mFlame.setAlpha((int) (150 * (1f - t)));
+                    canvas.drawOval(mOval, mFlame);
+                    // a faint additive glow only near the base, so it never washes out white
+                    if (t < 0.35f) {
+                        mFire.setColor(Color.rgb(255, 120, 30));
+                        mFire.setAlpha((int) (40 * (1f - t / 0.35f)));
+                        canvas.drawCircle(q[0], q[1], size * 0.8f, mFire);
+                    }
                 }
             }
         }

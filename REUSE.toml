@@ -29,3 +29,9 @@ path = ["README.md", "screenshots/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "LightningOS"
 SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["res/raw/storm.ogg"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "LightningOS"
+SPDX-License-Identifier = "Apache-2.0"
