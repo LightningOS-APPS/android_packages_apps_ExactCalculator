@@ -24,7 +24,7 @@ final class LightningUi {
 
     // Portrait height shares: display, scientific pad, number pad (must add up to 1)
     private static final float[] COLLAPSED = {0.36f, 0.09f, 0.55f};
-    private static final float[] EXPANDED = {0.22f, 0.23f, 0.55f};
+    private static final float[] EXPANDED = {0.31f, 0.22f, 0.47f};
 
     // Keys on the second and third scientific rows
     private static final int[] FOLDING_KEYS = {
