@@ -1,0 +1,36 @@
+# ExactCalculator
+
+## LightningOS: Material 3 Expressive
+
+This fork of the LineageOS calculator has a calmer, Material 3 Expressive keypad and new tools.
+
+**Look**
+- Number keys are rounded squares, operators are round, AC is a soft red and = is an accent-coloured key with one sharp corner
+- The result shows in your wallpaper's accent colour
+- In portrait, only √ π ^ ! are shown; tap the Σ button in the top bar to show sin, cos, tan, ln, log, e, INV and DEG (remembered)
+- Tap the RAD/DEG pill in the top bar to switch; History has its own button
+
+**Converter** (⋮ → Converter)
+- Currency: euro reference rates from the European Central Bank, via Frankfurter (free, no account). Rates are saved, so it still works offline with the last rates
+- Units: length, weight, temperature, volume, area, speed, time and data
+- Swap button, and the From amount can be typed directly
+
+**Programmer** (⋮ → Programmer)
+- 64-bit whole numbers in HEX, DEC, OCT and BIN at once; tap a base to type in it
+- AND, OR, XOR, NOT, << and >>, plus + − × ÷ % and brackets
+
+**Picture-in-picture** (⋮ → Picture-in-picture)
+- Keeps the current sum and result on screen in a small window while you use another app. Android doesn't let PiP windows take taps, so it's for reading the result; tap it and choose expand to go back
+
+**History notes**
+- Every past calculation has an Add note pill: tap it to label what the sum was for. Notes are cleared with the history
+
+**Easter egg**
+- Long-press the RAD/DEG pill
+
+**Building**
+- In the ROM tree: `m ExactCalculator`
+- For quick testing: `./gradlew assembleDebug`. This builds a separate `com.android.calculator2.dev` app
+
+**Notes**
+- The INTERNET permission is used only by the currency converter, to download exchange rates

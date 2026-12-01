@@ -378,6 +378,11 @@ public class Calculator extends AppCompatActivity
         // LightningOS: expressive key shapes, RAD/DEG pill, collapsible functions
         LightningUi.styleKeypad(this);
         mModeView.setOnClickListener(v -> onButtonClick(mModeToggle));
+        // LightningOS easter egg
+        mModeView.setOnLongClickListener(v -> {
+            EasterEgg.show(this);
+            return true;
+        });
         mMainCalculator.post(() -> LightningUi.setFunctionsExpanded(
                 this, mMainCalculator, LightningUi.functionsExpanded(this)));
 
@@ -1031,6 +1036,7 @@ public class Calculator extends AppCompatActivity
                 // TODO: Try to preserve the current, saved, and memory expressions. How should we
                 // handle expressions to which they refer?
                 mEvaluator.clearEverything();
+                HistoryNotes.clearAll(this); // LightningOS
                 // TODO: It's not clear what we should really do here. This is an initial hack.
                 onClearEnd();
                 mEvaluatorCallback.onMemoryStateChanged();
@@ -1042,6 +1048,14 @@ public class Calculator extends AppCompatActivity
                 Log.e(TAG, "Unknown AlertDialogFragment click:" + fragment.getTag());
             }
         }
+    }
+
+    // LightningOS: picture-in-picture shows just the display
+    @Override
+    public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode,
+            @NonNull android.content.res.Configuration newConfig) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
+        LightningUi.setPictureInPicture(this, mMainCalculator, isInPictureInPictureMode);
     }
 
     @Override
@@ -1088,6 +1102,17 @@ public class Calculator extends AppCompatActivity
             return true;
         } else if (itemId == R.id.menu_fraction) {
             displayFraction();
+            return true;
+        } else if (itemId == R.id.menu_converter) {
+            startActivity(new Intent(this, ConverterActivity.class));
+            return true;
+        } else if (itemId == R.id.menu_programmer) {
+            startActivity(new Intent(this, ProgrammerActivity.class));
+            return true;
+        } else if (itemId == R.id.menu_pip) {
+            enterPictureInPictureMode(new android.app.PictureInPictureParams.Builder()
+                    .setAspectRatio(new android.util.Rational(16, 9))
+                    .build());
             return true;
         } else if (itemId == R.id.menu_licenses) {
             startActivity(new Intent(this, Licenses.class));

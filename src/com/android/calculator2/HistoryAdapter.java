@@ -62,6 +62,7 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.ViewHold
         }
 
         holder.mFormula.setText(item.getFormula());
+        bindNote(holder, item.getEvaluatorIndex());
         // Note: HistoryItems that are not the current expression will always have interesting ops.
         holder.mResult.setEvaluator(mEvaluator, item.getEvaluatorIndex());
         if (item.getEvaluatorIndex() != Evaluator.HISTORY_MAIN_INDEX) {
@@ -77,6 +78,24 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.ViewHold
                 holder.mDivider.setVisibility(View.INVISIBLE);
             }
         }
+    }
+
+    // LightningOS: tap to add or edit a note on a past calculation
+    private void bindNote(final ViewHolder holder, final long index) {
+        if (holder.mNote == null) {
+            return;
+        }
+        if (index == Evaluator.HISTORY_MAIN_INDEX) {
+            holder.mNote.setVisibility(View.GONE);
+            return;
+        }
+        final android.content.Context context = holder.itemView.getContext();
+        final String note = HistoryNotes.get(context, index);
+        holder.mNote.setVisibility(View.VISIBLE);
+        holder.mNote.setText(note != null ? note : context.getString(R.string.history_add_note));
+        holder.mNote.setAlpha(note != null ? 1f : 0.7f);
+        holder.mNote.setOnClickListener(v -> HistoryNotes.edit(context, index,
+                () -> bindNote(holder, index)));
     }
 
     @Override
@@ -172,6 +191,7 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.ViewHold
         private AlignedTextView mFormula;
         private CalculatorResult mResult;
         private View mDivider;
+        private TextView mNote;
 
         public ViewHolder(View v, int viewType) {
             super(v);
@@ -182,6 +202,7 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.ViewHold
             mFormula = v.findViewById(R.id.history_formula);
             mResult = v.findViewById(R.id.history_result);
             mDivider = v.findViewById(R.id.history_divider);
+            mNote = v.findViewById(R.id.history_note);
         }
 
         public AlignedTextView getFormula() {

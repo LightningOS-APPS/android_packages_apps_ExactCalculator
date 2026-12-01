@@ -7,6 +7,9 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.android.calculator2">
 
+    <!-- LightningOS: currency rates for the converter -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:name=".CalculatorApplication"
         android:allowBackup="true"
@@ -20,6 +23,9 @@
             android:name=".Calculator"
             android:launchMode="singleTask"
             android:exported="true"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout"
+            android:resizeableActivity="true"
+            android:supportsPictureInPicture="true"
             android:theme="@style/Theme.Calculator">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -28,6 +34,22 @@
                 <category android:name="android.intent.category.APP_CALCULATOR" />
             </intent-filter>
         </activity>
+
+        <!-- LightningOS -->
+        <activity
+            android:name=".ConverterActivity"
+            android:exported="false"
+            android:label="@string/converter"
+            android:parentActivityName=".Calculator"
+            android:theme="@style/Theme.Licenses"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ProgrammerActivity"
+            android:exported="false"
+            android:label="@string/programmer"
+            android:parentActivityName=".Calculator"
+            android:theme="@style/Theme.Licenses" />
 
         <activity
             android:name=".Licenses"

@@ -68,6 +68,46 @@ final class LightningUi {
                 .build());
     }
 
+    private static void applyShares(MotionLayout layout, float display, float advanced,
+            float input) {
+        for (int state : new int[] {R.id.start_state, R.id.end_state}) {
+            final ConstraintSet set = layout.getConstraintSet(state);
+            if (set == null) {
+                continue;
+            }
+            set.constrainPercentHeight(R.id.display, display);
+            set.constrainPercentHeight(R.id.advanced_pad, advanced);
+            set.constrainPercentHeight(R.id.input_pad, input);
+            set.constrainPercentHeight(R.id.animation_helper, advanced + input);
+            layout.updateState(state, set);
+        }
+        layout.requestLayout();
+    }
+
+    /**
+     * Picture-in-picture shows just the display. PiP windows can't take taps on their
+     * content, so it's for keeping a result in view while using another app.
+     */
+    static void setPictureInPicture(Activity activity, MotionLayout layout, boolean inPip) {
+        final int visibility = inPip ? View.GONE : View.VISIBLE;
+        for (int id : new int[] {R.id.toolbar, R.id.advanced_pad, R.id.input_pad}) {
+            final View view = activity.findViewById(id);
+            if (view != null) {
+                view.setVisibility(visibility);
+            }
+        }
+        if (inPip) {
+            applyShares(layout, 1f, 0f, 0f);
+        } else if (isPortrait(activity)) {
+            setFunctionsExpanded(activity, layout, functionsExpanded(activity));
+        } else {
+            applyShares(layout,
+                    activity.getResources().getFloat(R.dimen.layout_display_ratio),
+                    activity.getResources().getFloat(R.dimen.layout_advanced_pad_ratio),
+                    activity.getResources().getFloat(R.dimen.layout_input_pad_ratio));
+        }
+    }
+
     static boolean isPortrait(Activity activity) {
         return activity.getResources().getConfiguration().orientation
                 != Configuration.ORIENTATION_LANDSCAPE;
@@ -106,17 +146,6 @@ final class LightningUi {
         }
 
         final float[] shares = expanded ? EXPANDED : COLLAPSED;
-        for (int state : new int[] {R.id.start_state, R.id.end_state}) {
-            final ConstraintSet set = layout.getConstraintSet(state);
-            if (set == null) {
-                continue;
-            }
-            set.constrainPercentHeight(R.id.display, shares[0]);
-            set.constrainPercentHeight(R.id.advanced_pad, shares[1]);
-            set.constrainPercentHeight(R.id.input_pad, shares[2]);
-            set.constrainPercentHeight(R.id.animation_helper, shares[1] + shares[2]);
-            layout.updateState(state, set);
-        }
-        layout.requestLayout();
+        applyShares(layout, shares[0], shares[1], shares[2]);
     }
 }

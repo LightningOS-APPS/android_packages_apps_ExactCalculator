@@ -5,4 +5,41 @@
 -->
 <resources>
     <string name="menu_functions">Scientific functions</string>
+    <string name="menu_pip">Picture-in-picture</string>
+    <string name="back">Back</string>
+
+    <!-- History notes -->
+    <string name="history_add_note">Add note</string>
+    <string name="history_edit_note">Edit note</string>
+    <string name="history_delete_note">Delete</string>
+    <string name="history_note_hint">What was this for?</string>
+
+    <!-- Easter egg -->
+    <string name="easter_egg_title">LightningOS Calculator</string>
+    <string name="easter_egg_credit">Made with ⚡ by MODEDGES</string>
+
+    <!-- Converter -->
+    <string name="converter">Converter</string>
+    <string name="converter_currency">Currency</string>
+    <string name="converter_units">Units</string>
+    <string name="converter_from">From</string>
+    <string name="converter_to">To</string>
+    <string name="converter_swap">Swap</string>
+    <string name="converter_rates_source">European Central Bank rates from %1$s</string>
+    <string name="converter_rates_offline">Offline. Using saved rates from %1$s</string>
+    <string name="converter_rates_offline_none">Connect to the internet once to get currency rates</string>
+    <string name="converter_rates_loading">Getting currency rates…</string>
+    <string name="unit_length">Length</string>
+    <string name="unit_mass">Weight</string>
+    <string name="unit_temperature">Temperature</string>
+    <string name="unit_volume">Volume</string>
+    <string name="unit_area">Area</string>
+    <string name="unit_speed">Speed</string>
+    <string name="unit_time">Time</string>
+    <string name="unit_data">Data</string>
+
+    <!-- Programmer -->
+    <string name="programmer">Programmer</string>
+    <string name="programmer_invalid">Incomplete expression</string>
+    <string name="programmer_divide_by_zero">Can\'t divide by 0</string>
 </resources>
