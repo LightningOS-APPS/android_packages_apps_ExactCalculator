@@ -379,10 +379,6 @@ public class Calculator extends AppCompatActivity
         // LightningOS: expressive key shapes, RAD/DEG pill, collapsible functions
         LightningUi.styleKeypad(this);
         mModeView.setOnClickListener(v -> onButtonClick(mModeToggle));
-        mModeView.setOnLongClickListener(v -> {
-            LiquidGlass.toggle(this); // LightningOS: hold RAD/DEG for liquid glass
-            return true;
-        });
         mMainCalculator.post(() -> LightningUi.setFunctionsExpanded(
                 this, mMainCalculator, LightningUi.functionsExpanded(this)));
 
@@ -1097,6 +1093,7 @@ public class Calculator extends AppCompatActivity
 
         // LightningOS: the functions toggle is for portrait; landscape shows them all
         menu.findItem(R.id.menu_functions).setVisible(LightningUi.isPortrait(this));
+        menu.findItem(R.id.menu_glass).setChecked(FrostedGlass.isOn(this));
 
         return true;
     }
@@ -1127,6 +1124,9 @@ public class Calculator extends AppCompatActivity
             enterPictureInPictureMode(new android.app.PictureInPictureParams.Builder()
                     .setAspectRatio(new android.util.Rational(16, 9))
                     .build());
+            return true;
+        } else if (itemId == R.id.menu_glass) {
+            FrostedGlass.set(this, !FrostedGlass.isOn(this));
             return true;
         } else if (itemId == R.id.menu_whats_new) {
             startActivity(new Intent(this, ChangelogActivity.class));

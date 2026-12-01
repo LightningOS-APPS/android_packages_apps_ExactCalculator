@@ -83,6 +83,7 @@ public class ChangelogActivity extends AppCompatActivity {
         root.addView(scroll);
 
         setContentView(root);
+        FrostedGlass.applyIfOn(this); // LightningOS
     }
 
     private LinearLayout card(Release release) {

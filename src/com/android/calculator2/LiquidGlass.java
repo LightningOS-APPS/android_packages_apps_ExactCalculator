@@ -29,32 +29,18 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.color.MaterialColors;
 
 /**
- * LightningOS: liquid glass mode (hold the RAD/DEG pill). A blurred, drifting backdrop of the
+ * LightningOS: the calculator's frosted glass look (⋮ → Frosted glass). A blurred, drifting backdrop of the
  * wallpaper colours sits behind everything, the keys turn into translucent frosted glass with
  * a bright rim, and pressed keys squish and wobble like jelly. Remembered between launches.
  */
 final class LiquidGlass {
-    private static final String PREFS = "lightning";
-    private static final String KEY = "liquid_glass";
     private static final String TAG = "liquid_glass_backdrop";
 
     private LiquidGlass() {
     }
 
     static boolean isOn(Activity activity) {
-        return activity.getSharedPreferences(PREFS, Activity.MODE_PRIVATE).getBoolean(KEY, false);
-    }
-
-    /** Turns it on with an animation, or off (the screen is rebuilt with the normal look). */
-    static void toggle(Activity activity) {
-        final boolean on = !isOn(activity);
-        activity.getSharedPreferences(PREFS, Activity.MODE_PRIVATE).edit()
-                .putBoolean(KEY, on).apply();
-        if (on) {
-            apply(activity, true);
-        } else {
-            activity.recreate();
-        }
+        return FrostedGlass.isOn(activity);
     }
 
     /** Applies liquid glass if it's switched on; call once the views are set up. */
