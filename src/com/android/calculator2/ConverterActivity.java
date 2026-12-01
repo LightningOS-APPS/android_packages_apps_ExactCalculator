@@ -215,7 +215,6 @@ public class ConverterActivity extends AppCompatActivity {
         loadCachedRates();
         showCurrencies();
         refreshRates();
-        FrostedGlass.applyIfOn(this); // LightningOS
     }
 
     @Override

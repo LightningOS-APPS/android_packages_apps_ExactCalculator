@@ -39,11 +39,6 @@
         android:title="@string/menu_pip" />
 
     <item
-        android:id="@+id/menu_glass"
-        android:checkable="true"
-        android:title="@string/frosted_glass" />
-
-    <item
         android:id="@+id/menu_whats_new"
         android:title="@string/whats_new" />
 

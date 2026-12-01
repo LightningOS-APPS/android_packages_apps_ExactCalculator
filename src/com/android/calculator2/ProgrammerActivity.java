@@ -149,7 +149,6 @@ public class ProgrammerActivity extends AppCompatActivity {
 
         setContentView(root);
         setBase(1);
-        FrostedGlass.applyIfOn(this); // LightningOS
     }
 
     private MaterialButton keyButton(String key) {

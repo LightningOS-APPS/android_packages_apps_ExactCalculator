@@ -35,11 +35,8 @@ This fork of the LineageOS calculator has a calmer, Material 3 Expressive keypad
 - ⋮ → What's new lists the changes, and it opens by itself once after each update
 - To add a release, add a string array to `res/values/changelog.xml`, list it at the top of `RELEASES` in `ChangelogActivity.java`, and raise `versionCode`
 
-**Frosted glass** (⋮ → Frosted glass)
-- A blurred, slowly drifting backdrop in your wallpaper colours glows through translucent frosted keys with bright rims; keys squish and wobble like jelly when pressed. The converter, programmer and What's new screens go frosted too. Remembered
-
 **Easter egg**
-- Draw a lightning bolt (a zig-zag going down, like ⚡) across the keypad. A storm rolls in with clouds and rain, three branching bolts step down from the clouds one after another and strike random keys, the sky flashes and the keys jolt out in shockwaves. Every struck key is scorched and catches fire, until the rain puts the fires out in clouds of smoke. With sound: rain, three thunder cracks and a rumble, crackling fire and a hiss as it goes out (media volume).
+- Draw a lightning bolt (a zig-zag going down, like ⚡) across the keypad. A storm rolls in with clouds and rain, three branching bolts step down from the clouds one after another and strike random keys, the sky flashes and the keys jolt out in shockwaves. Every struck key is scorched and catches fire, until the rain puts the fires out in clouds of smoke. With sound: rain, three thunder cracks and a rumble, crackling fire and a hiss as it goes out (media volume). Long-pressing the RAD/DEG pill starts the storm too
 - The sound (`res/raw/storm.ogg`) is synthesised, not recorded
 
 **Building**

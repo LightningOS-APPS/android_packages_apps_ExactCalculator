@@ -42,5 +42,4 @@
     <!-- Widget -->
     <string name="widget_description">A calculator you can use right on your home screen</string>
     <string name="widget_open_app">Open calculator</string>
-    <string name="frosted_glass">Frosted glass</string>
 </resources>
