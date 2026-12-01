@@ -2,6 +2,10 @@
 
 ## LightningOS: Material 3 Expressive
 
+<p align="center"><img src="screenshots/calculator_rgb.gif" width="300"></p>
+
+![Calculator screenshots](screenshots/calculator_screenshots.jpg)
+
 This fork of the LineageOS calculator has a calmer, Material 3 Expressive keypad and new tools.
 
 **Look**

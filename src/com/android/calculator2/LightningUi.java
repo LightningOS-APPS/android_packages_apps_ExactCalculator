@@ -60,6 +60,13 @@ final class LightningUi {
         for (int id : squares) {
             shape(activity, id, square);
         }
+        // keep labels like AC on one line when the keys get taller and narrower
+        for (int id : new int[] {R.id.clr, R.id.paren, R.id.toggle_mode, R.id.toggle_inv}) {
+            final View view = activity.findViewById(id);
+            if (view instanceof MaterialButton) {
+                ((MaterialButton) view).setMaxLines(1);
+            }
+        }
         shape(activity, R.id.eq, ShapeAppearanceModel.builder()
                 .setTopLeftCornerSize(new RelativeCornerSize(0.5f))
                 .setTopRightCornerSize(new RelativeCornerSize(0.5f))
