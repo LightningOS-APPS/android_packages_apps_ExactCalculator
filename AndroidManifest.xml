@@ -45,6 +45,13 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".ChangelogActivity"
+            android:exported="false"
+            android:label="@string/whats_new"
+            android:parentActivityName=".Calculator"
+            android:theme="@style/Theme.Licenses" />
+
+        <activity
             android:name=".ProgrammerActivity"
             android:exported="false"
             android:label="@string/programmer"

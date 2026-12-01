@@ -401,6 +401,11 @@ public class Calculator extends AppCompatActivity
             onInverseToggled(false);
         }
         restoreDisplay();
+
+        // LightningOS: What's new, once after each update
+        if (savedInstanceState == null) {
+            ChangelogActivity.showIfUpdated(this);
+        }
     }
 
     @Override
@@ -1119,6 +1124,9 @@ public class Calculator extends AppCompatActivity
             enterPictureInPictureMode(new android.app.PictureInPictureParams.Builder()
                     .setAspectRatio(new android.util.Rational(16, 9))
                     .build());
+            return true;
+        } else if (itemId == R.id.menu_whats_new) {
+            startActivity(new Intent(this, ChangelogActivity.class));
             return true;
         } else if (itemId == R.id.menu_licenses) {
             startActivity(new Intent(this, Licenses.class));

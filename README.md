@@ -25,6 +25,10 @@ This fork of the LineageOS calculator has a calmer, Material 3 Expressive keypad
 **History notes**
 - Every past calculation has an Add note pill: tap it to label what the sum was for. Notes are cleared with the history
 
+**What's new**
+- ⋮ → What's new lists the changes, and it opens by itself once after each update
+- To add a release, add a string array to `res/values/changelog.xml`, list it at the top of `RELEASES` in `ChangelogActivity.java`, and raise `versionCode`
+
 **Easter egg**
 - Long-press the RAD/DEG pill for RGB mode: every key cycles through the rainbow in a wave across the keypad. Long-press again to turn it off
 

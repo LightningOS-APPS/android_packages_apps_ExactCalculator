@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="whats_new">What\'s new</string>
+    <string name="changelog_version">Version %1$s</string>
+
+    <!-- Newest first. Add a new array and list it in ChangelogActivity.java for each release. -->
+    <string name="changelog_1_0_title">LightningOS redesign</string>
+    <string-array name="changelog_1_0">
+        <item>New keypad: rounded-square numbers, round operators, soft red AC and an accent = key</item>
+        <item>Results show in your accent colour</item>
+        <item>Scientific functions fold away; tap Σ in the top bar to show them</item>
+        <item>History button in the top bar; tap RAD/DEG to switch</item>
+        <item>Converter for currency and units (⋮ → Converter)</item>
+        <item>Programmer mode with HEX, DEC, OCT and BIN (⋮ → Programmer)</item>
+        <item>Picture-in-picture to keep a result on screen (⋮ → Picture-in-picture)</item>
+        <item>Add notes to past calculations in History</item>
+        <item>And a hidden surprise somewhere in the top bar…</item>
+    </string-array>
+</resources>
