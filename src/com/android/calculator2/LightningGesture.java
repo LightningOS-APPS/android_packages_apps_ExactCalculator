@@ -108,7 +108,6 @@ final class LightningGesture {
 
     private void strike(View pad) {
         pad.performHapticFeedback(HapticFeedbackConstants.CONFIRM);
-        final float[] end = mPoints.get(mPoints.size() - 1);
-        EasterEgg.strike(mActivity, end[0], end[1]);
+        EasterEgg.strike(mActivity);
     }
 }

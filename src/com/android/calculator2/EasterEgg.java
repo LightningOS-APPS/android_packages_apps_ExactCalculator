@@ -14,11 +14,11 @@ import android.content.Context;
 import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffXfermode;
-import android.graphics.LinearGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.media.MediaPlayer;
@@ -33,37 +33,49 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.color.MaterialColors;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
 /**
- * LightningOS easter egg: a storm. The screen darkens, clouds roll in and it rains. A branching
- * bolt steps down from the clouds and strikes the key nearest the finger; the sky flashes twice,
- * the keys jolt out in a shockwave and the struck key is scorched and catches fire. The rain puts
- * the fire out, it smokes, and the storm clears.
+ * LightningOS easter egg: a storm. The screen darkens, clouds roll in and it rains. Three
+ * branching bolts step down from the clouds one after another and strike random keys; the sky
+ * flashes, the keys jolt out in shockwaves and every struck key is scorched and catches fire.
+ * The rain puts the fires out, they smoke, and the storm clears. With sound.
  */
 final class EasterEgg {
+    /** When each bolt lands (fraction of the storm) and how strong it is. */
+    static final float[] STRIKE_TIMES = {0.17f, 0.23f, 0.30f};
+    static final float[] STRIKE_POWER = {1f, 0.8f, 0.7f};
+
     private static boolean sPlaying;
 
     private EasterEgg() {
     }
 
-    /** Strikes the key nearest a point in screen coordinates. */
-    static void strike(Activity activity, float x, float y) {
+    /** Starts the storm; bolts hit random keys. */
+    static void strike(Activity activity) {
         if (sPlaying) {
             return;
         }
-        final View key = nearestKey(activity, x, y);
-        final RectF target = new RectF(x - 1, y - 1, x + 1, y + 1);
-        if (key != null) {
-            final int[] loc = new int[2];
+        final List<View> keys = keys(activity);
+        if (keys.isEmpty()) {
+            return;
+        }
+        Collections.shuffle(keys);
+        final int count = Math.min(STRIKE_TIMES.length, keys.size());
+        final List<View> struck = new ArrayList<>(keys.subList(0, count));
+        final List<RectF> targets = new ArrayList<>();
+        final int[] loc = new int[2];
+        for (View key : struck) {
             key.getLocationOnScreen(loc);
-            target.set(loc[0], loc[1], loc[0] + key.getWidth(), loc[1] + key.getHeight());
+            targets.add(new RectF(loc[0], loc[1], loc[0] + key.getWidth(),
+                    loc[1] + key.getHeight()));
         }
         sPlaying = true;
 
         final ViewGroup decor = (ViewGroup) activity.getWindow().getDecorView();
-        final StormView storm = new StormView(activity, target);
+        final StormView storm = new StormView(activity, targets);
         decor.addView(storm, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
@@ -81,14 +93,19 @@ final class EasterEgg {
         anim.start();
         playSound(activity);
 
-        // when the bolt lands: shockwave through the keys and a thunder buzz
-        storm.postDelayed(() -> {
-            shockwave(activity, target.centerX(), target.centerY(), key);
-            storm.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-        }, (long) (StormView.DURATION * StormView.STRIKE));
+        // each landing: shockwave through the keys and a thunder buzz
+        for (int i = 0; i < count; i++) {
+            final View key = struck.get(i);
+            final RectF target = targets.get(i);
+            final float power = STRIKE_POWER[i];
+            storm.postDelayed(() -> {
+                shockwave(activity, target.centerX(), target.centerY(), key, power);
+                storm.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+            }, (long) (StormView.DURATION * STRIKE_TIMES[i]));
+        }
     }
 
-    /** Rain, the thunder crack and rumble, fire crackle and the hiss as it goes out. */
+    /** Rain, thunder cracks and rumble, fire crackle and the hiss as it goes out. */
     private static void playSound(Activity activity) {
         try {
             final MediaPlayer player = MediaPlayer.create(activity, R.raw.storm);
@@ -98,16 +115,6 @@ final class EasterEgg {
             }
         } catch (Exception ignored) {
             // no sound is fine
-        }
-    }
-
-    /** Strikes the middle of the keypad. */
-    static void strike(Activity activity) {
-        final View pad = activity.findViewById(R.id.input_pad);
-        if (pad != null) {
-            final int[] loc = new int[2];
-            pad.getLocationOnScreen(loc);
-            strike(activity, loc[0] + pad.getWidth() / 2f, loc[1] + pad.getHeight() / 2f);
         }
     }
 
@@ -129,34 +136,19 @@ final class EasterEgg {
         return keys;
     }
 
-    private static View nearestKey(Activity activity, float x, float y) {
-        View best = null;
-        double bestDistance = Double.MAX_VALUE;
-        final int[] loc = new int[2];
-        for (View key : keys(activity)) {
-            key.getLocationOnScreen(loc);
-            final double d = Math.hypot(loc[0] + key.getWidth() / 2f - x,
-                    loc[1] + key.getHeight() / 2f - y);
-            if (d < bestDistance) {
-                bestDistance = d;
-                best = key;
-            }
-        }
-        return best;
-    }
-
-    private static void shockwave(Activity activity, float x, float y, View struck) {
+    private static void shockwave(Activity activity, float x, float y, View struck, float power) {
         final float density = activity.getResources().getDisplayMetrics().density;
         final int[] loc = new int[2];
         for (View key : keys(activity)) {
             key.getLocationOnScreen(loc);
-            final float dx = loc[0] + key.getWidth() / 2f - x;
-            final float dy = loc[1] + key.getHeight() / 2f - y;
+            final float dx = loc[0] - key.getTranslationX() + key.getWidth() / 2f - x;
+            final float dy = loc[1] - key.getTranslationY() + key.getHeight() / 2f - y;
             final float distance = Math.max((float) Math.hypot(dx, dy), 1f);
             key.animate().cancel();
             if (key == struck) {
                 // the struck key gets slammed down
                 key.animate().scaleX(0.82f).scaleY(0.82f).translationY(6 * density)
+                        .rotation(0f).translationX(0f)
                         .setStartDelay(0).setDuration(90)
                         .withEndAction(() -> key.animate().scaleX(1f).scaleY(1f)
                                 .translationY(0f).setDuration(600)
@@ -165,11 +157,12 @@ final class EasterEgg {
                 continue;
             }
             final long delay = (long) (distance / density * 1.1f);
-            final float push = 14 * density / Math.max(1f, distance / (70 * density));
+            final float push = power * 14 * density / Math.max(1f, distance / (70 * density));
             key.animate()
                     .translationX(dx / distance * push)
                     .translationY(dy / distance * push)
                     .rotation((dx > 0 ? 1 : -1) * Math.min(8f, push / density))
+                    .scaleX(1f).scaleY(1f)
                     .setStartDelay(delay).setDuration(110)
                     .setInterpolator(new DecelerateInterpolator())
                     .withEndAction(() -> key.animate()
@@ -181,27 +174,37 @@ final class EasterEgg {
         }
     }
 
+    /** One bolt and the fire it starts. */
+    private static final class Strike {
+        final RectF target;
+        final float time;
+        final float power;
+        final List<float[][]> channels = new ArrayList<>();
+        final List<Float> starts = new ArrayList<>();
+        final List<Float> widths = new ArrayList<>();
+        float flameDebt;
+
+        Strike(RectF target, float time, float power) {
+            this.target = target;
+            this.time = time;
+            this.power = power;
+        }
+    }
+
     /** Draws the whole storm. */
     @SuppressLint("ViewConstructor")
     private static final class StormView extends View {
         static final long DURATION = 5200;
-        static final float LEADER = 0.12f;   // the bolt starts stepping down
-        static final float STRIKE = 0.17f;   // it connects: return stroke, fire
-        static final float AFTER = 0.23f;    // second flicker
-        static final float DOUSE = 0.62f;    // heavy rain starts putting the fire out
-        static final float OUT = 0.82f;      // fire is out, only smoke
+        static final float DOUSE = 0.62f;    // heavy rain starts putting the fires out
+        static final float OUT = 0.82f;      // fires are out, only smoke
 
         private final float mDensity;
         private final Random mRandom = new Random();
-        private final RectF mTarget;
         private final int mAccent;
+        private final List<Strike> mStrikes = new ArrayList<>();
         private float mProgress;
         private float mLastProgress;
 
-        // bolt: main channel and branches as point lists {x, y}, with the step at which they appear
-        private final List<float[][]> mChannels = new ArrayList<>();
-        private final List<Float> mChannelStart = new ArrayList<>();
-        private final List<Float> mChannelWidth = new ArrayList<>();
         private final Paint mBolt = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final BlurMaskFilter mWideBlur;
         private final BlurMaskFilter mNarrowBlur;
@@ -213,30 +216,28 @@ final class EasterEgg {
         private final int[] mCloudSide;
         private final Paint mCloud = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint mOvercast = new Paint();
-        private float mOvercastHeight;
+        private final float mOvercastHeight;
 
         // rain: {x, y, length, speed, floor, depth}
         private final float[][] mDrops = new float[200][6];
         private final Paint mRain = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-        // fire, embers and smoke particles: {x, y, vx, vy, age, life, size, kind}
+        // fire, embers and smoke particles: {x, y, vx, vy, age, life, size, kind, centreX}
         private static final int FLAME = 0;
         private static final int EMBER = 1;
         private static final int SMOKE = 2;
         private final List<float[]> mParticles = new ArrayList<>();
-        private float mFlameDebt;
-        private final RectF mOval = new RectF();
         private final Paint mFire = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint mFlame = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint mSmoke = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint mScorch = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF mOval = new RectF();
 
-        StormView(Context context, RectF target) {
+        StormView(Context context, List<RectF> targets) {
             super(context);
             setLayerType(LAYER_TYPE_SOFTWARE, null); // blurred glows and additive fire
             final float d = context.getResources().getDisplayMetrics().density;
             mDensity = d;
-            mTarget = target;
             mAccent = MaterialColors.getColor(context,
                     androidx.appcompat.R.attr.colorPrimary, Color.rgb(182, 196, 255));
             final int width = context.getResources().getDisplayMetrics().widthPixels;
@@ -277,27 +278,13 @@ final class EasterEgg {
             }
             mRain.setStyle(Paint.Style.STROKE);
             mRain.setStrokeCap(Paint.Cap.ROUND);
+            mRain.setColor(Color.rgb(200, 215, 255));
 
-            // the bolt: a jagged main channel from the cloud base to the top of the key,
-            // and branches splitting off it that taper away
-            final float startX = target.centerX() + (mRandom.nextFloat() - 0.5f) * 140 * d;
-            final float startY = 100 * d;
-            final List<float[]> main = new ArrayList<>();
-            main.add(new float[] {startX, startY});
-            main.add(new float[] {target.centerX(), target.top + 4 * d});
-            displace(main, 0, 1, 60 * d, 7);
-            addChannel(main, 0f, 1f);
-            final int branches = 3 + mRandom.nextInt(3);
-            for (int b = 0; b < branches; b++) {
-                final int at = 2 + mRandom.nextInt(Math.max(1, main.size() / 2));
-                final float[] from = main.get(Math.min(at, main.size() - 2));
-                final float side = mRandom.nextBoolean() ? 1 : -1;
-                final float len = (50 + mRandom.nextFloat() * 90) * d;
-                final List<float[]> branch = new ArrayList<>();
-                branch.add(from);
-                branch.add(new float[] {from[0] + side * len * 0.7f, from[1] + len});
-                displace(branch, 0, 1, 22 * d, 5);
-                addChannel(branch, at / (float) main.size(), 0.45f);
+            // a bolt for each target
+            for (int i = 0; i < targets.size(); i++) {
+                final Strike strike = new Strike(targets.get(i), STRIKE_TIMES[i], STRIKE_POWER[i]);
+                buildBolt(strike);
+                mStrikes.add(strike);
             }
             mBolt.setStyle(Paint.Style.STROKE);
             mBolt.setStrokeCap(Paint.Cap.ROUND);
@@ -308,6 +295,30 @@ final class EasterEgg {
             mFire.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.ADD));
             mSmoke.setMaskFilter(new BlurMaskFilter(8 * d, BlurMaskFilter.Blur.NORMAL));
             mScorch.setMaskFilter(new BlurMaskFilter(10 * d, BlurMaskFilter.Blur.NORMAL));
+        }
+
+        /** A jagged main channel from the cloud base to the key, with tapering branches. */
+        private void buildBolt(Strike strike) {
+            final float d = mDensity;
+            final RectF target = strike.target;
+            final float startX = target.centerX() + (mRandom.nextFloat() - 0.5f) * 140 * d;
+            final List<float[]> main = new ArrayList<>();
+            main.add(new float[] {startX, 100 * d});
+            main.add(new float[] {target.centerX(), target.top + 4 * d});
+            displace(main, 0, 1, 60 * d, 7);
+            addChannel(strike, main, 0f, strike.power);
+            final int branches = 2 + mRandom.nextInt(3);
+            for (int b = 0; b < branches; b++) {
+                final int at = 2 + mRandom.nextInt(Math.max(1, main.size() / 2));
+                final float[] from = main.get(Math.min(at, main.size() - 2));
+                final float side = mRandom.nextBoolean() ? 1 : -1;
+                final float len = (50 + mRandom.nextFloat() * 90) * d;
+                final List<float[]> branch = new ArrayList<>();
+                branch.add(from);
+                branch.add(new float[] {from[0] + side * len * 0.7f, from[1] + len});
+                displace(branch, 0, 1, 22 * d, 5);
+                addChannel(strike, branch, at / (float) main.size(), 0.45f * strike.power);
+            }
         }
 
         /** Midpoint displacement: makes a straight line jagged like real lightning. */
@@ -326,10 +337,10 @@ final class EasterEgg {
             displace(pts, a, b, amount / 2, depth - 1);
         }
 
-        private void addChannel(List<float[]> pts, float start, float width) {
-            mChannels.add(pts.toArray(new float[0][]));
-            mChannelStart.add(start);
-            mChannelWidth.add(width);
+        private static void addChannel(Strike strike, List<float[]> pts, float start, float width) {
+            strike.channels.add(pts.toArray(new float[0][]));
+            strike.starts.add(start);
+            strike.widths.add(width);
         }
 
         void setProgress(float progress) {
@@ -342,18 +353,23 @@ final class EasterEgg {
             return Math.max(0f, Math.min(1f, v));
         }
 
+        /** Brightest current flash across all strikes. */
         private float flash(float p) {
-            final float main = p < STRIKE ? 0f : clamp(1f - (p - STRIKE) / 0.05f);
-            final float second = p < AFTER ? 0f : clamp(0.7f - (p - AFTER) / 0.04f);
-            return Math.max(main, second);
+            float lit = 0f;
+            for (Strike s : mStrikes) {
+                if (p >= s.time) {
+                    lit = Math.max(lit, s.power * clamp(1f - (p - s.time) / 0.05f));
+                }
+            }
+            return lit;
         }
 
-        /** How strongly the key is burning (0..1). */
-        private float fire(float p) {
-            if (p < STRIKE) return 0f;
-            final float ignite = clamp((p - STRIKE) / 0.04f);
+        /** How strongly a struck key is burning (0..1). */
+        private static float burn(Strike s, float p) {
+            if (p < s.time) return 0f;
+            final float ignite = clamp((p - s.time) / 0.04f);
             final float douse = 1f - clamp((p - DOUSE) / (OUT - DOUSE));
-            return ignite * douse;
+            return ignite * douse * (0.6f + 0.4f * s.power);
         }
 
         @Override
@@ -363,34 +379,50 @@ final class EasterEgg {
             final float dt = Math.max(0f, Math.min(0.05f, (p - mLastProgress) * DURATION / 1000f));
             final float storm = Math.min(clamp(p / 0.1f), clamp((1f - p) / 0.12f));
             final float lit = flash(p);
-            final float burn = fire(p);
 
             // the sky darkens
             canvas.drawColor(Color.argb((int) (180 * storm), 6, 8, 16));
 
-            // the struck key: scorched, glowing orange underneath while it burns
-            if (p >= STRIKE) {
-                final float scorch = clamp((p - STRIKE) / 0.03f) * clamp((1f - p) / 0.12f);
+            // struck keys: scorched, glowing orange underneath while they burn
+            for (Strike s : mStrikes) {
+                if (p < s.time) {
+                    continue;
+                }
+                final float scorch = clamp((p - s.time) / 0.03f) * clamp((1f - p) / 0.12f);
                 mScorch.setColor(Color.argb((int) (200 * scorch), 25, 12, 6));
-                canvas.drawRoundRect(mTarget, 28 * d, 28 * d, mScorch);
+                canvas.drawRoundRect(s.target, 28 * d, 28 * d, mScorch);
+                final float burn = burn(s, p);
                 if (burn > 0) {
                     mScorch.setColor(Color.argb((int) (110 * burn), 255, 90, 20));
-                    final RectF glow = new RectF(mTarget);
-                    glow.inset(mTarget.width() * 0.2f, mTarget.height() * 0.25f);
-                    glow.offset(0, -mTarget.height() * 0.15f);
+                    final RectF glow = new RectF(s.target);
+                    glow.inset(s.target.width() * 0.2f, s.target.height() * 0.25f);
+                    glow.offset(0, -s.target.height() * 0.15f);
                     canvas.drawOval(glow, mScorch);
                 }
             }
 
-            updateParticles(dt, burn, p);
+            updateParticles(dt, p);
             drawParticles(canvas, SMOKE);
+            drawRain(canvas, p, storm);
+            drawParticles(canvas, FLAME);
+            drawParticles(canvas, EMBER);
+            drawClouds(canvas, p, storm, lit);
 
-            // rain, heavier while it puts the fire out
+            // the flash
+            if (lit > 0) {
+                canvas.drawColor(Color.argb((int) (170 * lit), 235, 240, 255));
+            }
+
+            for (Strike s : mStrikes) {
+                drawBolt(canvas, s, p);
+            }
+        }
+
+        private void drawRain(Canvas canvas, float p, float storm) {
+            final float d = mDensity;
             final float heavy = 1f + clamp((p - DOUSE + 0.1f) / 0.1f) * (1f - clamp((p - 0.9f) / 0.1f));
             final float seconds = p * DURATION / 1000f;
-            final int h = getHeight();
             mRain.setStrokeWidth(1.4f * d * heavy);
-            mRain.setColor(Color.rgb(200, 215, 255));
             final int drops = (int) (mDrops.length * Math.min(1f, 0.55f * heavy));
             final int rainAlpha = (int) (120 * storm * Math.min(heavy, 1.6f));
             for (int i = 0; i < drops; i++) {
@@ -401,20 +433,19 @@ final class EasterEgg {
                 mRain.setAlpha((int) (rainAlpha * drop[5]));
                 if (pos > drop[4] - drop[3] * 0.05f) {
                     // the last 50 ms: a small splash where it hit
-                    final float s = 3 * d * drop[5];
+                    final float sz = 3 * d * drop[5];
                     final float fx = drop[0] - drop[4] * 0.18f;
-                    canvas.drawLine(fx, drop[4], fx - s, drop[4] - s, mRain);
-                    canvas.drawLine(fx, drop[4], fx + s, drop[4] - s, mRain);
+                    canvas.drawLine(fx, drop[4], fx - sz, drop[4] - sz, mRain);
+                    canvas.drawLine(fx, drop[4], fx + sz, drop[4] - sz, mRain);
                 } else {
                     canvas.drawLine(x, pos, x - drop[2] * 0.18f * drop[5],
                             pos + drop[2] * drop[5], mRain);
                 }
             }
+        }
 
-            drawParticles(canvas, FLAME);
-            drawParticles(canvas, EMBER);
-
-            // clouds, lit from inside by the lightning
+        private void drawClouds(Canvas canvas, float p, float storm, float lit) {
+            final float d = mDensity;
             final float slide = 1f - (float) Math.pow(1f - clamp(p / 0.14f), 3);
             final float leave = clamp((p - 0.86f) / 0.14f);
             final float sky = storm * Math.min(slide, 1f - leave);
@@ -436,39 +467,33 @@ final class EasterEgg {
                 mCloud.setColor(blend(Color.rgb(52, 56, 72), Color.rgb(210, 216, 240), lit));
                 mCloud.setAlpha((int) (215 * storm));
                 for (float[] puff : mClouds[c]) {
-                    canvas.drawCircle(cx + puff[0], mCloudY[c] + puff[1] - 4 * d, puff[2] * 0.85f,
-                            mCloud);
+                    canvas.drawCircle(cx + puff[0], mCloudY[c] + puff[1] - 4 * d,
+                            puff[2] * 0.85f, mCloud);
                 }
             }
-
-            // the flash
-            if (lit > 0) {
-                canvas.drawColor(Color.argb((int) (170 * lit), 235, 240, 255));
-            }
-
-            drawBolt(canvas, p);
-
         }
 
-        private void drawBolt(Canvas canvas, float p) {
-            if (p < LEADER) {
+        private void drawBolt(Canvas canvas, Strike s, float p) {
+            final float leader = s.time - 0.05f;
+            if (p < leader) {
                 return;
             }
             // the leader steps down in jerky jumps, then the return stroke lights it fully
-            final float grow = p >= STRIKE ? 1f
-                    : (float) Math.floor(clamp((p - LEADER) / (STRIKE - LEADER)) * 7) / 7f;
-            final float fade = p < 0.4f ? 1f : clamp(1f - (p - 0.4f) / 0.16f);
+            final float grow = p >= s.time ? 1f
+                    : (float) Math.floor(clamp((p - leader) / (s.time - leader)) * 7) / 7f;
+            final float fade = p < s.time + 0.2f ? 1f : clamp(1f - (p - s.time - 0.2f) / 0.15f);
             if (fade <= 0) {
                 return;
             }
-            final boolean flicker = p > STRIKE && p < 0.36f && ((int) (p * 70)) % 5 == 0;
-            final float strength = (p < STRIKE ? 0.55f : 1f) * fade * (flicker ? 0.35f : 1f);
+            final boolean flicker = p > s.time && p < s.time + 0.18f && ((int) (p * 70)) % 5 == 0;
+            final float strength = (p < s.time ? 0.55f : 1f) * fade * (flicker ? 0.35f : 1f);
             final float d = mDensity;
+            final float boost = p >= s.time ? 1.2f : 0.8f;
 
-            for (int c = 0; c < mChannels.size(); c++) {
-                final float[][] pts = mChannels.get(c);
-                final float start = mChannelStart.get(c);
-                final float width = mChannelWidth.get(c);
+            for (int c = 0; c < s.channels.size(); c++) {
+                final float[][] pts = s.channels.get(c);
+                final float start = s.starts.get(c);
+                final float width = s.widths.get(c);
                 final float local = clamp((grow - start) / Math.max(0.01f, 1f - start));
                 if (local <= 0) {
                     continue;
@@ -480,7 +505,6 @@ final class EasterEgg {
                 for (int i = 1; i <= last; i++) {
                     path.lineTo(pts[i][0], pts[i][1]);
                 }
-                final float boost = p >= STRIKE ? 1.2f : 0.8f;
                 mBolt.setColor(mAccent);
                 mBolt.setMaskFilter(mWideBlur);
                 mBolt.setStrokeWidth(26 * d * width * boost);
@@ -503,12 +527,13 @@ final class EasterEgg {
             mBolt.setMaskFilter(null);
         }
 
-        private void spawn(int kind, float x, float y) {
+        private void spawn(int kind, float x, float y, float centreX) {
             final float d = mDensity;
-            final float[] q = new float[8];
+            final float[] q = new float[9];
             q[0] = x;
             q[1] = y;
             q[7] = kind;
+            q[8] = centreX;
             switch (kind) {
                 case FLAME:
                     q[2] = (mRandom.nextFloat() - 0.5f) * 30 * d;
@@ -531,26 +556,30 @@ final class EasterEgg {
             mParticles.add(q);
         }
 
-        private void updateParticles(float dt, float burn, float p) {
+        private void updateParticles(float dt, float p) {
             final float d = mDensity;
-            final float baseY = mTarget.top + mTarget.height() * 0.45f;
-            // flames and sparks while burning; more smoke as the rain wins
-            mFlameDebt += burn * 140 * dt; // about 140 flames a second at full burn
-            final int flames = (int) mFlameDebt;
-            mFlameDebt -= flames;
-            for (int i = 0; i < flames; i++) {
-                spawn(FLAME, mTarget.centerX() + (mRandom.nextFloat() - 0.5f) * mTarget.width() * 0.7f,
-                        baseY + (mRandom.nextFloat() - 0.5f) * 10 * d);
-            }
-            if (burn > 0 && mRandom.nextFloat() < burn * dt * 25) {
-                spawn(EMBER, mTarget.centerX() + (mRandom.nextFloat() - 0.5f) * mTarget.width() * 0.5f,
-                        baseY);
-            }
-            if (p > STRIKE + 0.03f && p < 0.95f) {
-                final float smokeRate = (0.3f + (p > DOUSE ? 2.2f : 0f) * (1f - burn)) * dt * 30;
-                if (mRandom.nextFloat() < smokeRate) {
-                    spawn(SMOKE, mTarget.centerX() + (mRandom.nextFloat() - 0.5f) * mTarget.width() * 0.6f,
-                            mTarget.top);
+            for (Strike s : mStrikes) {
+                final RectF t = s.target;
+                final float burn = burn(s, p);
+                final float baseY = t.top + t.height() * 0.45f;
+                // flames and sparks while burning; more smoke as the rain wins
+                s.flameDebt += burn * 110 * dt;
+                final int flames = (int) s.flameDebt;
+                s.flameDebt -= flames;
+                for (int i = 0; i < flames; i++) {
+                    spawn(FLAME, t.centerX() + (mRandom.nextFloat() - 0.5f) * t.width() * 0.7f,
+                            baseY + (mRandom.nextFloat() - 0.5f) * 10 * d, t.centerX());
+                }
+                if (burn > 0 && mRandom.nextFloat() < burn * dt * 20) {
+                    spawn(EMBER, t.centerX() + (mRandom.nextFloat() - 0.5f) * t.width() * 0.5f,
+                            baseY, t.centerX());
+                }
+                if (p > s.time + 0.03f && p < 0.95f) {
+                    final float rate = (0.3f + (p > DOUSE ? 2.2f : 0f) * (1f - burn)) * dt * 24;
+                    if (mRandom.nextFloat() < rate) {
+                        spawn(SMOKE, t.centerX() + (mRandom.nextFloat() - 0.5f) * t.width() * 0.6f,
+                                t.top, t.centerX());
+                    }
                 }
             }
             for (int i = mParticles.size() - 1; i >= 0; i--) {
@@ -563,7 +592,7 @@ final class EasterEgg {
                 q[0] += q[2] * dt;
                 q[1] += q[3] * dt;
                 if (q[7] == FLAME) {
-                    q[2] += (mTarget.centerX() - q[0]) * 2f * dt; // flames lick towards the middle
+                    q[2] += (q[8] - q[0]) * 2f * dt; // flames lick towards the middle
                     q[0] += (mRandom.nextFloat() - 0.5f) * 3 * d;
                 } else if (q[7] == EMBER) {
                     q[3] += 140 * d * dt; // sparks arc back down
@@ -587,7 +616,7 @@ final class EasterEgg {
                     mFire.setColor(Color.argb((int) (255 * (1f - t)), 255, 200, 90));
                     canvas.drawCircle(q[0], q[1], q[6], mFire);
                 } else {
-                    // teardrop flame: orange-yellow at the base, then orange, then dark red smoke
+                    // teardrop flame: orange-yellow at the base, then orange, then dark red
                     final int color = t < 0.3f
                             ? blend(Color.rgb(255, 205, 90), Color.rgb(255, 130, 30), t / 0.3f)
                             : blend(Color.rgb(255, 130, 30), Color.rgb(150, 35, 12), (t - 0.3f) / 0.7f);

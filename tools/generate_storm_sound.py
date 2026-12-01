@@ -12,7 +12,7 @@ def lp(x,f,o=4): return sosfilt(butter(o,f,btype='low',fs=sr,output='sos'),x)
 def hp(x,f,o=4): return sosfilt(butter(o,f,btype='high',fs=sr,output='sos'),x)
 def env(points):  # piecewise linear envelope [(time, level)]
     ts,vs=zip(*points); return np.interp(t,ts,vs)
-STRIKE,AFTER,DOUSE,OUT=0.88,1.20,3.22,4.26
+STRIKE,AFTER,THIRD,DOUSE,OUT=0.88,1.20,1.56,3.22,4.26
 
 # rain: band-passed noise plus individual drops
 rain=bp(rng.standard_normal(n),700,7000)*0.18
@@ -24,7 +24,7 @@ rain=(rain+hp(drops,1500))*env([(0,0),(0.5,0.8),(2.7,0.8),(3.1,1.4),(4.4,1.4),(5
 # thunder: a loud tearing crack, then a rolling rumble with mid-range content so it is
 # audible on phone speakers (not only deep bass)
 thunder=np.zeros(n)
-for at,gain in ((STRIKE,1.0),(AFTER,0.55)):
+for at,gain in ((STRIKE,1.0),(AFTER,0.8),(THIRD,0.7)):
     i=int(at*sr); L=int(0.6*sr); k=np.arange(L)
     tear=bp(rng.standard_normal(L),300,4000)*np.exp(-k/(0.09*sr))          # the crack
     tear*=1+0.8*np.sign(np.sin(2*np.pi*35*k/sr))*np.exp(-k/(0.05*sr))     # crackly tearing
