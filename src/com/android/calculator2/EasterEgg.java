@@ -15,6 +15,7 @@ import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffXfermode;
 import android.graphics.RectF;
@@ -435,17 +436,30 @@ final class EasterEgg {
                     continue;
                 }
                 final int last = Math.max(1, (int) ((pts.length - 1) * local));
-                // three passes: wide soft glow, accent glow, white-hot core
-                for (int pass = 0; pass < 3; pass++) {
-                    mBolt.setMaskFilter(pass == 0 ? mWideBlur : pass == 1 ? mNarrowBlur : null);
-                    mBolt.setColor(pass == 2 ? Color.WHITE : mAccent);
-                    final float base = pass == 0 ? 26 : pass == 1 ? 9 : 3.2f;
-                    for (int i = 0; i < last; i++) {
-                        final float taper = 1f - i / (float) pts.length * 0.6f;
-                        mBolt.setStrokeWidth(base * d * width * taper * (p >= STRIKE ? 1.2f : 0.8f));
-                        mBolt.setAlpha((int) (255 * strength * (pass == 0 ? 0.55f : 1f)));
-                        canvas.drawLine(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], mBolt);
-                    }
+                // glows: one blurred path each (much cheaper than per-segment blurs)
+                final Path path = new Path();
+                path.moveTo(pts[0][0], pts[0][1]);
+                for (int i = 1; i <= last; i++) {
+                    path.lineTo(pts[i][0], pts[i][1]);
+                }
+                final float boost = p >= STRIKE ? 1.2f : 0.8f;
+                mBolt.setColor(mAccent);
+                mBolt.setMaskFilter(mWideBlur);
+                mBolt.setStrokeWidth(26 * d * width * boost);
+                mBolt.setAlpha((int) (140 * strength));
+                canvas.drawPath(path, mBolt);
+                mBolt.setMaskFilter(mNarrowBlur);
+                mBolt.setStrokeWidth(9 * d * width * boost);
+                mBolt.setAlpha((int) (255 * strength));
+                canvas.drawPath(path, mBolt);
+                // white-hot core, tapering towards the tip
+                mBolt.setMaskFilter(null);
+                mBolt.setColor(Color.WHITE);
+                mBolt.setAlpha((int) (255 * strength));
+                for (int i = 0; i < last; i++) {
+                    final float taper = 1f - i / (float) pts.length * 0.6f;
+                    mBolt.setStrokeWidth(3.2f * d * width * taper * boost);
+                    canvas.drawLine(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], mBolt);
                 }
             }
             mBolt.setMaskFilter(null);
