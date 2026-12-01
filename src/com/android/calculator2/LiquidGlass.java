@@ -157,6 +157,8 @@ final class LiquidGlass {
         key.setOnTouchListener((v, event) -> {
             switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
+                    // keep the key click buzz (this replaces HapticButton's own listener)
+                    v.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
                     v.animate().cancel();
                     v.animate().scaleX(1.08f).scaleY(0.86f).setStartDelay(0).setDuration(110)
                             .setInterpolator(new DecelerateInterpolator()).start();
