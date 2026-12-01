@@ -36,7 +36,7 @@ This fork of the LineageOS calculator has a calmer, Material 3 Expressive keypad
 - To add a release, add a string array to `res/values/changelog.xml`, list it at the top of `RELEASES` in `ChangelogActivity.java`, and raise `versionCode`
 
 **Easter egg**
-- Draw a lightning bolt (a zig-zag going down, like ⚡) across the keypad: a storm rolls in with clouds and rain, a glowing bolt strikes where your finger stopped, the sky flashes twice, the keys jolt out in a shockwave and the author's name appears. Long-pressing the RAD/DEG pill starts the storm too
+- Draw a lightning bolt (a zig-zag going down, like ⚡) across the keypad. A storm rolls in with clouds and rain, a branching bolt steps down from the clouds and strikes the key nearest your finger, the sky flashes twice and the keys jolt out in a shockwave. The struck key is scorched and catches fire, until the rain puts it out in a cloud of smoke. Long-pressing the RAD/DEG pill starts the storm too
 
 **Building**
 - In the ROM tree: `m ExactCalculator`
