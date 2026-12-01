@@ -379,9 +379,8 @@ public class Calculator extends AppCompatActivity
         // LightningOS: expressive key shapes, RAD/DEG pill, collapsible functions
         LightningUi.styleKeypad(this);
         mModeView.setOnClickListener(v -> onButtonClick(mModeToggle));
-        // LightningOS easter egg
         mModeView.setOnLongClickListener(v -> {
-            EasterEgg.strike(this);
+            LiquidGlass.toggle(this); // LightningOS: hold RAD/DEG for liquid glass
             return true;
         });
         mMainCalculator.post(() -> LightningUi.setFunctionsExpanded(
@@ -402,6 +401,9 @@ public class Calculator extends AppCompatActivity
             onInverseToggled(false);
         }
         restoreDisplay();
+
+        // LightningOS: liquid glass, if it was switched on
+        LiquidGlass.applyIfOn(this);
 
         // LightningOS: What's new, once after each update
         if (savedInstanceState == null) {
