@@ -41,4 +41,7 @@
     <string name="programmer">Programmer</string>
     <string name="programmer_invalid">Incomplete expression</string>
     <string name="programmer_divide_by_zero">Can\'t divide by 0</string>
+    <!-- Widget -->
+    <string name="widget_description">A calculator you can use right on your home screen</string>
+    <string name="widget_open_app">Open calculator</string>
 </resources>

@@ -44,6 +44,19 @@
             android:theme="@style/Theme.Licenses"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- LightningOS: home screen widget -->
+        <receiver
+            android:name=".CalculatorWidget"
+            android:exported="false"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_calculator_info" />
+        </receiver>
+
         <activity
             android:name=".ChangelogActivity"
             android:exported="false"

@@ -22,6 +22,10 @@ This fork of the LineageOS calculator has a calmer, Material 3 Expressive keypad
 **Picture-in-picture** (⋮ → Picture-in-picture)
 - Keeps the current sum and result on screen in a small window while you use another app. Android doesn't let PiP windows take taps, so it's for reading the result; tap it and choose expand to go back
 
+**Home screen widget**
+- A calculator card in your wallpaper colours with a full keypad (+ − × ÷ %) that works right on the home screen; ↗ or the display opens the app
+- Resizable; default 3 × 4
+
 **History notes**
 - Every past calculation has an Add note pill: tap it to label what the sum was for. Notes are cleared with the history
 

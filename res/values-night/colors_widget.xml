@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <color name="widget_surface">@android:color/system_neutral1_900</color>
+    <color name="widget_key">@android:color/system_neutral2_800</color>
+    <color name="widget_operator">@android:color/system_accent2_700</color>
+    <color name="widget_on_operator">@android:color/system_accent2_100</color>
+    <color name="widget_equals">@android:color/system_accent1_200</color>
+    <color name="widget_on_equals">@android:color/system_accent1_800</color>
+    <color name="widget_clear">#8C1D18</color>
+    <color name="widget_on_clear">#F9DEDC</color>
+    <color name="widget_text">@android:color/system_neutral1_50</color>
+    <color name="widget_text_variant">@android:color/system_neutral2_200</color>
+    <color name="widget_result">@android:color/system_accent1_200</color>
+</resources>

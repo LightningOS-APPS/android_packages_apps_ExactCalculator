@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- LightningOS: widget colours follow the wallpaper (Material You) -->
+<resources>
+    <color name="widget_surface">@android:color/system_neutral1_50</color>
+    <color name="widget_key">@android:color/system_neutral2_100</color>
+    <color name="widget_operator">@android:color/system_accent2_100</color>
+    <color name="widget_on_operator">@android:color/system_accent2_900</color>
+    <color name="widget_equals">@android:color/system_accent1_600</color>
+    <color name="widget_on_equals">@android:color/system_accent1_0</color>
+    <color name="widget_clear">#F9DEDC</color>
+    <color name="widget_on_clear">#410E0B</color>
+    <color name="widget_text">@android:color/system_neutral1_900</color>
+    <color name="widget_text_variant">@android:color/system_neutral2_700</color>
+    <color name="widget_result">@android:color/system_accent1_600</color>
+</resources>

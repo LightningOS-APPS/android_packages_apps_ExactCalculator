@@ -18,6 +18,7 @@
         <item>Programmer mode with HEX, DEC, OCT and BIN (⋮ → Programmer)</item>
         <item>Picture-in-picture to keep a result on screen (⋮ → Picture-in-picture)</item>
         <item>Add notes to past calculations in History</item>
+        <item>Home screen widget: a full keypad that works without opening the app</item>
         <item>And a hidden surprise somewhere in the top bar…</item>
     </string-array>
 </resources>
