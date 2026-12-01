@@ -26,7 +26,7 @@ This fork of the LineageOS calculator has a calmer, Material 3 Expressive keypad
 - Every past calculation has an Add note pill: tap it to label what the sum was for. Notes are cleared with the history
 
 **Easter egg**
-- Long-press the RAD/DEG pill
+- Long-press the RAD/DEG pill for RGB mode: every key cycles through the rainbow in a wave across the keypad. Long-press again to turn it off
 
 **Building**
 - In the ROM tree: `m ExactCalculator`

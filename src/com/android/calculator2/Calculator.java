@@ -380,7 +380,7 @@ public class Calculator extends AppCompatActivity
         mModeView.setOnClickListener(v -> onButtonClick(mModeToggle));
         // LightningOS easter egg
         mModeView.setOnLongClickListener(v -> {
-            EasterEgg.show(this);
+            EasterEgg.toggle(this);
             return true;
         });
         mMainCalculator.post(() -> LightningUi.setFunctionsExpanded(
@@ -1048,6 +1048,12 @@ public class Calculator extends AppCompatActivity
                 Log.e(TAG, "Unknown AlertDialogFragment click:" + fragment.getTag());
             }
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        EasterEgg.stop(); // LightningOS: RGB mode
+        super.onDestroy();
     }
 
     // LightningOS: picture-in-picture shows just the display
