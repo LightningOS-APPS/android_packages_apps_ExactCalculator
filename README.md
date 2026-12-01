@@ -38,7 +38,8 @@ This fork of the LineageOS calculator has a calmer, Material 3 Expressive keypad
 - To add a release, add a string array to `res/values/changelog.xml`, list it at the top of `RELEASES` in `ChangelogActivity.java`, and raise `versionCode`
 
 **Easter egg**
-- Long-press the RAD/DEG pill for RGB mode: every key cycles through the rainbow in a wave across the keypad. Long-press again to turn it off
+- Draw a lightning bolt (a zig-zag going down, like ⚡) across the keypad: the screen flashes and RGB mode turns on. Draw it again to turn it off
+- Or long-press the RAD/DEG pill for RGB mode: every key cycles through the rainbow in a wave across the keypad. Long-press again to turn it off
 
 **Building**
 - In the ROM tree: `m ExactCalculator`

@@ -212,6 +212,7 @@ public class Calculator extends AppCompatActivity
     private Evaluator mEvaluator;
 
     private TextView mModeView;
+    private LightningGesture mLightningGesture; // LightningOS
     private CalculatorFormula mFormulaText;
     private HapticButton mDeleteButton;
     private CalculatorResult mResultText;
@@ -521,6 +522,12 @@ public class Calculator extends AppCompatActivity
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent e) {
+        // LightningOS easter egg: draw a lightning bolt across the keypad
+        if (mLightningGesture == null) {
+            mLightningGesture = new LightningGesture(this);
+        }
+        mLightningGesture.onTouch(e);
+
         if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
             stopActionModeOrContextMenu();
 
